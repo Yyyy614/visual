@@ -38,10 +38,10 @@
     }
   };
   window.editions=prints;
-  window.printLayout=(key,large,loading='lazy')=>{
+  window.printLayout=(key,large,loading='lazy',photo=null)=>{
     const {artist,style,title}=prints[key];
     const src=large?window.works[artist].src:'mini/'+artist+'.webp';
-    const img='<img alt="" draggable="false" decoding="async" loading="'+(large?'eager':loading)+'" src="'+src+'">';
+    const img=photo?photo(artist):'<img alt="" draggable="false" decoding="async" loading="'+(large?'eager':loading)+'" src="'+src+'">';
     return '<span class="sheet sheet-'+style+'" style="--piece:url('+src+')" role="img" aria-label="'+title+'">'+compositions[style](img)+'</span>';
   };
 })();

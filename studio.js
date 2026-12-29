@@ -21,7 +21,7 @@ window.createStudio=function({series,works,lookup,thumbnail,launch,icon,swipe,wr
   }
   function art(key,role='',size='50vw',extra=''){
     const work=works[key],ratio=work.w/work.h;
-    return '<button type="button" class="studio-art '+role+(work.src?.startsWith('covers/')?' identity':'')+
+    return '<button type="button" class="studio-art '+role+(work.source?' is-print':'')+(work.src?.startsWith('covers/')?' identity':'')+
       '" data-open="'+key+'" aria-label="查看'+work.title+'" style="--ratio:'+ratio+';'+extra+'">'+
       thumbnail(key,size,'lazy','')+'</button>';
   }

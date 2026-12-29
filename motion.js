@@ -1,6 +1,6 @@
 /* Opening title sequence, spatial index and exhibition motion. No remote libraries. */
 'use strict';
-window.createExhibition=function({series,works,thumbnail,launch,selectFeature,features,shown,adjustPosition}){
+window.createExhibition=function({series,works,thumbnail,launch,selectFeature,primeFeature,features,shown,adjustPosition}){
   const $=s=>document.querySelector(s);
   const $$=s=>Array.from(document.querySelectorAll(s));
   const clamp=(a,min=0,max=1)=>Math.max(min,Math.min(a,max));
@@ -102,7 +102,7 @@ window.createExhibition=function({series,works,thumbnail,launch,selectFeature,fe
     if(selected>=0)cards[selected].el.classList.remove('target');
     selected=-1;
     aim=grab=null;hovered=-1;inertia=0;
-    scene.style.maskImage='';scene.style.opacity='';
+    scene.style.webkitMaskImage=scene.style.maskImage='';scene.style.opacity='';
     orbitText.style.transform='';orbitText.style.opacity='';
     $('.orbit-top').style.opacity='';
     measure();
@@ -112,7 +112,7 @@ window.createExhibition=function({series,works,thumbnail,launch,selectFeature,fe
     if(!room.open)return;
     const dt=Math.min(.06,(now-previous)/1000||0);
     previous=now;
-    const t=Math.max(0,(now-begin)/1000);
+    const t=Math.max(0,(now-begin)/(manual?1000:840));
     const {slim,rx,ry,camera,size,lut,steps}=dimension;
     const rush=manual?0:1-Math.pow(1-clamp(t/1.98),3.5);
     const exit=manual?0:smooth((t-1.75)/1.04);
@@ -124,7 +124,7 @@ window.createExhibition=function({series,works,thumbnail,launch,selectFeature,fe
       if(open>0){
         const cx=(w*.5).toFixed(1),cy=(h*(.5-.125*open)).toFixed(1);
         const r=Math.hypot(w*.53,h*.68)*Math.pow(open,1.35);
-        scene.style.maskImage='radial-gradient(circle at '+cx+'px '+cy+'px, transparent '+Math.max(0,r-7)+'px, black '+(r+1)+'px)';
+        scene.style.webkitMaskImage=scene.style.maskImage='radial-gradient(circle at '+cx+'px '+cy+'px, transparent '+Math.max(0,r-7)+'px, black '+(r+1)+'px)';
       }
       orbitText.style.transform='translate3d(0,'+(-exit*16)+'px,0) scale('+(1+exit*.75)+')';
       orbitText.style.opacity=String(1-smooth((t-1.68)/.46));
@@ -314,6 +314,8 @@ window.createExhibition=function({series,works,thumbnail,launch,selectFeature,fe
   const screen=$('#slides'),light=$('#light'),ctx=light.getContext('2d');
   const timer=$('#auto-cover'),progress=timer.querySelector('.timer'),cursor=$('#focus-track');
   const frameDuration=10500;
+  const lightInterval=1000/30;
+  let lastPaint=-Infinity;
   let film=0,clock=0,time=0,elapsed=0,playing=!skip(),visibleHero=true;
   let path=null,ratio=1,artIndex=0,camX=0,camY=0,cx=0,cy=0,hoverX=0,hoverY=0;
   let pointer=false,looking=false,trackX=0,trackY=0,underPointer=false;
@@ -551,6 +553,8 @@ window.createExhibition=function({series,works,thumbnail,launch,selectFeature,fe
     const delta=clock?clamp(now-clock,0,86):0;
     clock=now;time+=delta*.001;
     if(playing&&!underPointer){
+      // The next cover gets one low-priority request while this slide is playing.
+      if(elapsed<frameDuration*.57&&elapsed+delta>=frameDuration*.57)primeFeature(shown()+1);
       elapsed+=delta;
       progress.style.strokeDashoffset=String(Math.max(0,1-elapsed/frameDuration));
       if(elapsed>=frameDuration){elapsed=0;selectFeature(shown()+1,false)}
@@ -566,7 +570,7 @@ window.createExhibition=function({series,works,thumbnail,launch,selectFeature,fe
     const depth=clamp(scrollY/path.H,0,1);
     const transform='translate3d('+(-camX*.66).toFixed(3)+'%,'+(depth*14-camY*.64).toFixed(3)+'%,0) scale('+zoom.toFixed(5)+')';
     light.style.transform=screen.style.transform=transform;
-    paint(time,artIndex);
+    if(now-lastPaint>=lightInterval-1){paint(time,artIndex);lastPaint=now}
     wake();
   }
 

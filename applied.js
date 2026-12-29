@@ -65,10 +65,11 @@
     'city-sheet':img=>'<span class="street">'+img+'</span><span class="city-type">城<br>市<br>夜<br>行</span><span class="city-edge">CROSSWALK　　/　　SIDE A</span>'+
       '<span class="city-en"><em>After Hours</em> 03.</span>'
   };
-  window.printLayout=(key,large,loading='lazy')=>{
-    if(!applications[key])return print(key,large,loading);
+  window.printLayout=(key,large,loading='lazy',photo=null)=>{
+    if(!applications[key])return print(key,large,loading,photo);
     const {artist,title}=window.editions[key];
     const picture=id=>{
+      if(photo)return photo(id);
       const path=large?window.works[id].src:'mini/'+id+'.webp';
       return '<img alt="" loading="'+(large?'eager':loading)+'" decoding="async" draggable="false" src="'+path+'">';
     };
